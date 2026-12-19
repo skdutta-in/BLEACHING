@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Fashion Prompt Studio V2</title>
+<!-- Favicon placeholder: replace favicon.svg with your own icon -->
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#f5f4f8;--panel:#fff;--ink:#252333;--muted:#777487;--line:#e7e4ee;--accent:#7655c9;--accent2:#f0eafd;--good:#16845b;--warn:#a76612;--shadow:0 8px 28px #30224a0d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(120deg,#30234c,#7253b6);color:#fff;padding:25px max(20px,calc((100% - 1400px)/2))}
+header h1{margin:0;font-size:clamp(23px,3vw,32px)}header p{margin:5px 0 0;color:#e8e0f7}
+.wrap{max-width:1400px;margin:22px auto;padding:0 18px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 15px;cursor:pointer;font-weight:650}.tab.active{background:var(--accent);border-color:var(--accent);color:white}
+.layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(340px,.92fr);gap:18px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:19px;box-shadow:var(--shadow);margin-bottom:16px}
+.panel h2{font-size:19px;margin:0 0 4px}.sub{color:var(--muted);font-size:13px;margin:0 0 15px}
+h3{font-size:15px;margin:18px 0 9px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.field{min-width:0}.field label{display:block;font-size:12px;font-weight:700;color:#5d596d;margin-bottom:5px}
+input,select,textarea{width:100%;border:1px solid #dedbe7;border-radius:9px;padding:10px 11px;background:#fff;color:var(--ink);font:inherit;min-width:0}
+textarea{min-height:84px;resize:vertical}.wide{grid-column:1/-1}
+.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer;font:inherit}.btn:hover{filter:brightness(.96)}.btn.secondary{background:#eeeaf6;color:#49377b}.btn.outline{background:#fff;color:#55428a;border:1px solid #d8d0eb}.btn.dark{background:#33284c}.btn.small{padding:7px 10px;font-size:13px}.btn.danger{background:#fae9e9;color:#9b3030}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:12px;color:var(--muted)}.status{padding:10px 12px;border-radius:10px;background:#f3effc;color:#55428a;font-size:13px;margin:10px 0}.status.warn{background:#fff5e7;color:var(--warn)}.status.good{background:#eaf7f0;color:var(--good)}
+.outfit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.outfit-btn{background:#fbfaff;border:1px solid #e5def4;border-radius:12px;padding:12px;text-align:left;cursor:pointer}.outfit-btn b{display:block}.outfit-btn span{font-size:12px;color:var(--muted)}.outfit-btn:hover{border-color:var(--accent);background:#f5f0ff}
+.preview{position:sticky;top:14px}.prompt{min-height:330px;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;background:#fbfaff}.pill{display:inline-block;background:#f0eafd;color:#5a4196;border-radius:99px;padding:3px 8px;font-size:11px;margin:3px 3px 0 0}
+.list{display:flex;gap:7px;flex-wrap:wrap}.saved{border:1px solid var(--line);border-radius:10px;padding:9px;margin:7px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}.saved button{white-space:nowrap}
+#refPreview{max-width:100%;max-height:230px;border-radius:12px;display:none;margin-top:10px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.preview{position:static}}@media(max-width:560px){.grid,.grid.three{grid-template-columns:1fr}.wrap{padding:0 10px}.panel{padding:14px}.outfit-grid{grid-template-columns:1fr}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f5fa;--ink:#241a33;--muted:#6d667b;--line:#e6e1ee;--accent:#b02a6f;--accent2:#fbeaf3;--shadow:0 12px 32px #3b1d5412}
+body{font-family:Manrope,system-ui,sans-serif}
+header{background:#2b1640;padding-top:34px;padding-bottom:34px;border-bottom:5px solid #e8a33d}
+header h1,.panel h2{font-family:Fraunces,Georgia,serif}header h1{font-size:clamp(27px,4vw,42px);line-height:1.15}
+.toolbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0}
+.tab{border-radius:99px;min-height:44px}.tab.active{background:#2b1640;border-color:#2b1640}
+.panel{border-radius:22px;padding:24px}.panel h2{font-size:22px}
+input,select,textarea{border-radius:12px;min-height:46px;background-color:#fcfbfe}
+:focus-visible{outline:3px solid #e8a33d;outline-offset:2px}
+.btn{border-radius:99px;min-height:42px}.btn.secondary{background:var(--accent2);color:#8a1f56}.btn.outline{color:#2b1640;border-color:#cfc4dc}
+.outfit-btn{border-radius:16px;background:#fff;border-color:var(--line);font:inherit;color:inherit}.outfit-btn:hover{border-color:var(--accent);background:var(--accent2)}
+.prompt{background:#2b1640;color:#f6effb;border-radius:16px}.preview{top:76px;max-height:calc(100vh - 90px);overflow:auto}
+#mobileCopy{display:none}
+@media(max-width:900px){.preview{max-height:none}#mobileCopy{display:block;position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;box-shadow:0 8px 24px #2b164055}footer{padding-bottom:90px}}
+@media(max-width:560px){input,select,textarea{font-size:16px}.panel{padding:16px;border-radius:18px}.tabs{flex-wrap:nowrap;overflow-x:auto;max-width:100%}.tab{white-space:nowrap}header{padding-top:22px;padding-bottom:22px}}
+</style>
+</head>
+<body>
+<header><h1>✦ AI Fashion Prompt Studio <span style="font-size:15px;opacity:.8">V2</span></h1><p>Design the character. Style the outfit. Control the scene. Build a reusable prompt.</p></header>
+<div class="wrap">
+<div class="toolbar">
+ <div class="tabs">
+  <button class="tab active" data-tab="character">① Character Studio</button>
+  <button class="tab" data-tab="outfit">② Outfit Studio</button>
+  <button class="tab" data-tab="scene">③ Scene Studio</button>
+  <button class="tab" data-tab="library">④ Backup</button>
+ </div>
+ <div style="margin-left:auto" class="actions"><button class="btn outline small" id="randomEverything">Random Everything</button><button class="btn secondary small" id="reset">Reset</button></div>
+</div>
+<div class="layout">
+<main>
+<section class="tabpage" id="page-character">
+ <div class="panel">
+  <h2>Character Studio</h2><p class="sub">Character design is always user-controlled. Random Everything never changes these settings.</p>
+  <div class="grid">
+   <div class="field"><label>Mode</label><select id="mode"><option value="new">Create a new character</option><option value="existing">Dress up an existing image</option></select></div>
+   <div class="field"><label>Character name / label</label><input id="charName" placeholder="e.g. Maya"></div>
+   <div class="field"><label>Cultural / style identity</label><select id="culture"></select></div>
+   <div class="field"><label>Age appearance</label><select id="age"><option>Adult woman (25+)</option><option>Adult woman (30+)</option><option>Adult woman (40+)</option><option>Adult man (25+)</option><option>Adult non-binary person (25+)</option></select></div>
+   <div class="field"><label>Body type</label><select id="body"></select></div>
+   <div class="field"><label>Figure</label><select id="figure"></select></div>
+   <div class="field"><label>Bust size</label><select id="bust"></select></div>
+   <div class="field"><label>Waist size</label><select id="waist"></select></div>
+   <div class="field"><label>Hip size</label><select id="hip"></select></div>
+   <div class="field"><label>Shoulders</label><select id="shoulders"></select></div>
+   <div class="field"><label>Skin tone</label><select id="skin"></select></div>
+   <div class="field"><label>Hairstyle</label><select id="hair"></select></div>
+   <div class="field"><label>Hair colour</label><select id="hairColor"></select></div>
+   <div class="field"><label>Face / appearance details</label><input id="face" placeholder="Optional details, e.g. oval face, glasses"></div>
+   <div class="field wide"><label>Additional character description</label><textarea id="characterExtra" placeholder="Describe any other character details you want to control..."></textarea></div>
+  </div>
+  <div id="existingBox" style="display:none;margin-top:15px"><label class="hint"><b>Upload reference image</b> (image stays in this browser session; it is not sent anywhere)</label><input type="file" id="reference" accept="image/*"><img id="refPreview" alt="Reference preview"></div>
+ </div>
+ <div class="panel"><h2>Character identity protection</h2><p class="sub">This rule is automatically included in prompts, especially in existing-image mode.</p><div class="status good">Character appearance is protected. Outfit changes affect clothing only.</div><div class="field"><label>Optional identity-preservation instructions</label><textarea id="identityRule">Preserve the character's original identity, face, age appearance, body shape, body proportions, skin tone, hairstyle and hair colour. Do not slim, enlarge, reshape or otherwise alter the body.</textarea></div></div>
+ <div class="panel"><h2>Character Library</h2><p class="sub">Save character profiles and reload them later. Character profiles do not include outfit or scene selections.</p>
+  <div class="grid"><div class="field"><label>Profile name</label><input id="profileName" placeholder="e.g. Maya - Bengali"></div><div class="field" style="align-self:end"><button class="btn" id="saveCharacter">Save current character</button></div></div><div id="characterStatus" class="hint" role="status"></div><div id="characterList"></div>
+ </div>
+</section>
+<section class="tabpage" id="page-outfit" hidden>
+ <div class="panel"><h2>Outfit Studio</h2><p class="sub">Choose each part of the outfit.</p>
+  <h3>Clothing selection</h3>
+  <div class="grid">
+   <div class="field"><label>Upper garment</label><select id="top"></select></div>
+   <div class="field"><label>Lower garment</label><select id="bottom"></select></div>
+   <div class="field"><label>Upper colour</label><select id="topColor"></select></div>
+   <div class="field"><label>Lower colour</label><select id="bottomColor"></select></div>
+   <div class="field"><label>Upper pattern / print</label><select id="topPattern"></select></div>
+   <div class="field"><label>Lower pattern / print</label><select id="bottomPattern"></select></div>
+   <div class="field"><label>Fabric</label><select id="fabric"></select></div>
+   <div class="field"><label>Fit</label><select id="fit"></select></div>
+   <div class="field"><label>Neckline</label><select id="neckline"></select></div>
+   <div class="field"><label>Sleeves</label><select id="sleeves"></select></div>
+   <div class="field"><label>Styling detail</label><input id="styling" placeholder="e.g. belt, subtle jewellery, layered look"></div>
+   <div class="field wide"><label>Custom outfit instructions</label><textarea id="outfitExtra" placeholder="Any specific garment, design or styling details..."></textarea></div>
+  </div>
+ </div>
+ <div class="panel"><h2>Outfit Library</h2><p class="sub">Save, reuse and manage outfit combinations locally in this browser.</p><div class="grid"><div class="field"><label>Outfit name</label><input id="outfitName" placeholder="e.g. Red evening look"></div><div class="field" style="align-self:end"><button class="btn" id="saveOutfit">Save current outfit</button></div></div><div id="outfitStatus" class="status" role="status">Saved outfits appear here.</div><div id="outfitList"></div></div>
+</section>
+<section class="tabpage" id="page-scene" hidden>
+ <div class="panel"><h2>Scene Studio</h2><p class="sub">Pose, background and photography settings are independent from clothing.</p>
+  <div class="grid">
+   <div class="field"><label>Pose</label><select id="pose"></select></div>
+   <div class="field"><label>Background</label><select id="background"></select></div>
+   <div class="field"><label>Expression</label><select id="expression"></select></div>
+   <div class="field"><label>Hand gesture</label><select id="gesture"></select></div>
+   <div class="field"><label>Lighting</label><select id="lighting"></select></div>
+   <div class="field"><label>Camera angle</label><select id="camera"></select></div>
+   <div class="field"><label>Shot type</label><select id="shot"></select></div>
+   <div class="field"><label>Aspect ratio</label><select id="ratio"></select></div>
+   <div class="field"><label>Image quality</label><select id="quality"></select></div>
+   <div class="field"><label>Extra scene instructions</label><input id="sceneExtra" placeholder="Optional scene details"></div>
+  </div>
+  <h3>Independent random controls</h3><div class="actions"><button class="btn secondary" id="randomPose">Random Pose</button><button class="btn secondary" id="randomBg">Random Background</button><button class="btn secondary" id="randomScene">Random Scene</button><button class="btn secondary" id="randomLighting">Random Lighting</button></div>
+ </div>
+</section>
+<section class="tabpage" id="page-library" hidden>
+ <div class="panel"><h2>Backup and portability</h2><p class="sub">Export saved profiles and outfits as a JSON backup, or import a backup created by this V2 studio.</p><div class="field" style="margin-bottom:10px"><label for="backupName">Backup file name</label><input id="backupName" placeholder="fashion-studio-v2-backup"></div><div class="actions"><button class="btn" id="exportJson">Export JSON backup</button><label class="btn secondary" for="importJson" style="cursor:pointer">Import JSON backup</label><input id="importJson" type="file" accept=".json,application/json" hidden></div><div id="backupStatus" class="status">Your saved data is stored locally in this browser.</div></div>
+ <div class="panel"><h2>About V2</h2><p class="sub">Standalone prompt generator. It does not generate images or upload reference photos. Copy the finished prompt into your preferred image-generation tool.</p><div class="list"><span class="pill">No API key</span><span class="pill">No backend</span><span class="pill">Local storage</span><span class="pill">Responsive layout</span></div></div>
+</section>
+</main>
+<aside class="preview">
+ <div class="panel"><h2>Prompt Studio</h2><p class="sub">Live preview updates as you make selections.</p>
+  <div class="actions" style="margin-bottom:10px"><button class="btn small" id="copyPrompt">Copy prompt</button><button class="btn outline small" id="downloadPrompt">Download TXT</button></div>
+  <textarea id="prompt" class="prompt" spellcheck="false"></textarea>
+  <div class="actions" style="margin-top:10px"><button class="btn secondary small" id="refreshPrompt">Refresh prompt</button><button class="btn outline small" id="clearCustom">Clear custom instructions</button></div>
+  <div id="copyStatus" class="hint" style="margin-top:8px">Prompt is generated locally in your browser.</div>
+ </div>
+ <div class="panel"><h2>Current configuration</h2><div id="summary" class="hint"></div></div>
+</aside>
+</div>
+</div>
+<button class="btn" id="mobileCopy" type="button" onclick="document.getElementById('copyPrompt').click();this.textContent='Prompt copied';setTimeout(()=>this.textContent='Copy prompt',1500)">Copy prompt</button>
+<footer>AI Fashion Prompt Studio V2 · Standalone HTML · Your selections remain in this browser</footer>
+<script src="options.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+if(!window.STUDIO_OPTIONS){alert("options.js is missing or has a typo. Keep it in the same folder and check commas and quotes.");}
+const OPTIONS=window.STUDIO_OPTIONS.dropdowns,RULES=window.STUDIO_OPTIONS.rules;
+const SPECIAL=["Not applicable","Bodycon dress","Random / coordinated"];
+const list=id=>OPTIONS[id].filter(x=>!SPECIAL.includes(x)&&!x.startsWith("Not specified")&&!x.startsWith("Random")&&x!=="Custom colour"&&x!=="Custom");
+Object.entries(OPTIONS).forEach(([id,a])=>{const el=$(id);if(!el||id==="age"||id==="mode")return;el.replaceChildren(...a.map(t=>new Option(t,/^(Not specified|Select body type)$/.test(t)?"":t)))});
+const poses=list("pose"),bgs=list("background"),tops=list("top"),bottoms=list("bottom"),colors=list("topColor"),topPatterns=list("topPattern"),bottomPatterns=list("bottomPattern"),fabrics=list("fabric");
+function fill(id,arr){$(id).innerHTML=arr.map(x=>`<option>${x}</option>`).join("")}
+const fields=["mode","charName","culture","age","body","figure","bust","waist","hip","shoulders","skin","hair","hairColor","face","characterExtra","identityRule","top","bottom","topColor","bottomColor","topPattern","bottomPattern","fabric","fit","neckline","sleeves","styling","outfitExtra","pose","background","expression","gesture","lighting","camera","shot","ratio","quality","sceneExtra"];
+let currentOutfitAction="manual";
+function val(id){return $(id).value.trim()}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function set(id,v){$(id).value=v}
+function get(id){return $(id).value}
+function randomOutfit(){
+ set("top",pick(tops));set("bottom",pick(bottoms));set("topColor",pick(colors));set("bottomColor",pick(colors));
+ set("topPattern",pick(topPatterns));set("bottomPattern",pick(bottomPatterns));set("fabric",pick(fabrics));set("fit","Body-hugging / skin-tight");set("styling",pick(RULES.randomStyling));
+ currentOutfitAction="glamour";update();
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tabpage").forEach(x=>x.hidden=x.id!=="page-"+b.dataset.tab)}));
+$("mode").addEventListener("change",()=>{$("existingBox").style.display=get("mode")==="existing"?"block":"none";update()});
+$("reference").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);$("refPreview").src=u;$("refPreview").style.display="block"});
+function buildPrompt(){
+ const existing=get("mode")==="existing";
+ const character=existing?"Use the uploaded reference image as the source character.":`${get("age")}, ${get("culture")} style character.`;
+ let c=[character,`Body type: ${get("body")||"user-defined"}.`,`Figure: ${get("figure")}.`,`Skin tone: ${get("skin")}.`,`Hairstyle: ${get("hair")}; hair colour: ${get("hairColor")}.`,...(existing?[]:[["Bust","bust"],["Waist","waist"],["Hips","hip"],["Shoulders","shoulders"]].map(([n,i])=>val(i)?`${n}: ${val(i)}.`:"")),get("face")?`Face details: ${get("face")}.`:"",get("characterExtra")].filter(Boolean).join(" ");
+ const top=get("top"),bottom=get("bottom");
+ let clothes=[];
+ if(top&&top!=="Not applicable")clothes.push(`${get("topColor")} ${top}`);
+ if(bottom&&bottom!=="Not applicable")clothes.push(`${get("bottomColor")} ${bottom}`);
+ if(bottom==="Bodycon dress")clothes=["A complete bodycon dress"];
+ const outfit=clothes.length?`Outfit: ${clothes.join(" with ")}. Fit: ${get("fit")}. Fabric: ${get("fabric")}. Upper pattern: ${get("topPattern")}. Lower pattern: ${get("bottomPattern")}. Neckline: ${get("neckline")}. Sleeves: ${get("sleeves")}. Styling: ${get("styling")}. ${get("outfitExtra")}`:"Outfit: create clothing according to the user's selected outfit action or custom instructions.";
+ const identity=existing?`REFERENCE PRESERVATION: ${get("identityRule")} Preserve the original pose and background unless explicitly changed by the user.`:get("identityRule");
+ return `${c}\n\n${outfit}\n\nPOSE AND EXPRESSION: ${get("pose")}. Expression: ${get("expression")}. Hand gesture: ${get("gesture")}.\n\nBACKGROUND AND PHOTOGRAPHY: ${get("background")}. Lighting: ${get("lighting")}. Camera: ${get("camera")}; ${get("shot")}; aspect ratio ${get("ratio")}.\n\nIDENTITY AND CHANGE CONTROL: ${identity} Only change the components explicitly requested. Outfit-generation actions must modify clothing only; do not change character identity, body proportions, pose or background. ${get("sceneExtra")}\n\nQUALITY: ${get("quality")}. Realistic garment construction, natural fabric tension, folds, seams and fit; coherent anatomy, natural proportions and polished professional composition.\n\nNEGATIVE INSTRUCTIONS: no unintended identity change, no body reshaping, no unwanted slimming or enlargement, no distorted anatomy, no extra limbs or fingers, no text, no watermark.`;
+}
+function update(){const p=buildPrompt();$("prompt").value=p;$("summary").innerHTML=[`<b>Mode:</b> ${get("mode")==="existing"?"Existing image":"New character"}`,`<b>Body:</b> ${get("body")||"Not selected"}`,`<b>Outfit:</b> ${get("top")||"Unspecified"} / ${get("bottom")||"Unspecified"}`,`<b>Pose:</b> ${get("pose")}`,`<b>Background:</b> ${get("background")}`].join("<br>")}
+fields.forEach(id=>$(id).addEventListener("input",update));
+$("randomPose").onclick=()=>{set("pose",pick(poses));update()};
+$("randomBg").onclick=()=>{set("background",pick(bgs));update()};
+$("randomScene").onclick=()=>{set("pose",pick(poses));set("background",pick(bgs));update()};
+$("randomLighting").onclick=()=>{set("lighting",pick(list("lighting")));update()};
+$("randomEverything").onclick=()=>{if(!get("body")){document.querySelector('[data-tab="character"]').click();alert("Please complete your character design first. Random Everything changes character details only when you explicitly choose Random Character; this action randomises outfit and scene.");return;}randomOutfit();set("pose",pick(poses));set("background",pick(bgs));set("lighting",pick(list("lighting")));update()};
+$("reset").onclick=()=>{if(!confirm("Reset all current selections? Saved libraries will remain."))return;document.querySelectorAll("input:not([type=file]),textarea").forEach(x=>x.value="");document.querySelectorAll("select").forEach(x=>x.selectedIndex=0);$("existingBox").style.display="none";$("refPreview").style.display="none";update()};
+$("refreshPrompt").onclick=update;
+$("clearCustom").onclick=()=>{["characterExtra","face","outfitExtra","styling","sceneExtra"].forEach(x=>set(x,""));update()};
+$("copyPrompt").onclick=async()=>{try{await navigator.clipboard.writeText($("prompt").value);$("copyStatus").textContent="Prompt copied to clipboard."}catch(e){$("prompt").select();document.execCommand("copy");$("copyStatus").textContent="Prompt copied (fallback method)."}};
+$("downloadPrompt").onclick=()=>{const blob=new Blob([$("prompt").value],{type:"text/plain"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="fashion-prompt.txt";a.click();URL.revokeObjectURL(a.href)};
+const KEY="fashionPromptStudioV2";
+function db(){try{return JSON.parse(localStorage.getItem(KEY))||{characters:[],outfits:[]}}catch(e){return{characters:[],outfits:[]}}}
+function saveDb(d){localStorage.setItem(KEY,JSON.stringify(d));renderLibraries()}
+function snapshot(ids){const o={};ids.forEach(id=>o[id]=get(id));return o}
+function apply(o){if("pattern" in o)o={...o,topPattern:o.pattern,bottomPattern:o.pattern};Object.keys(o).forEach(id=>{if($(id))set(id,o[id])});update()}
+const charFields=["charName","culture","age","body","figure","bust","waist","hip","shoulders","skin","hair","hairColor","face","characterExtra","identityRule"];
+const outfitFields=["top","bottom","topColor","bottomColor","topPattern","bottomPattern","fabric","fit","neckline","sleeves","styling","outfitExtra"];
+$("saveCharacter").onclick=()=>{const d=db(),name=val("profileName")||val("charName")||"Character "+(d.characters.length+1);d.characters.push({id:Date.now(),name,data:snapshot(charFields)});saveDb(d);$("characterStatus").textContent="Character profile saved."};
+$("saveOutfit").onclick=()=>{const d=db(),name=val("outfitName")||"Outfit "+(d.outfits.length+1);d.outfits.push({id:Date.now(),name,data:snapshot(outfitFields)});saveDb(d);$("outfitStatus").textContent="Outfit saved to your local Outfit Library."};
+function renderLibraries(){const d=db();$("characterList").innerHTML=d.characters.length?d.characters.map(x=>`<div class="saved"><span><b>${esc(x.name)}</b><br><small>Character profile</small></span><span><button class="btn small" onclick="loadCharacter(${x.id})">Load</button> <button class="btn danger small" onclick="deleteItem('characters',${x.id})">Delete</button></span></div>`).join(""):"<p class='hint'>No saved characters yet.</p>";$("outfitList").innerHTML=d.outfits.length?d.outfits.map(x=>`<div class="saved"><span><b>${esc(x.name)}</b><br><small>Outfit preset</small></span><span><button class="btn small" onclick="loadOutfit(${x.id})">Apply</button> <button class="btn danger small" onclick="deleteItem('outfits',${x.id})">Delete</button></span></div>`).join(""):"<p class='hint'>No saved outfits yet.</p>"}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+window.loadCharacter=id=>{const x=db().characters.find(x=>x.id===id);if(x){apply(x.data);document.querySelector('[data-tab="character"]').click()}};
+window.loadOutfit=id=>{const x=db().outfits.find(x=>x.id===id);if(x){apply(x.data);document.querySelector('[data-tab="outfit"]').click()}};
+window.deleteItem=(type,id)=>{if(!confirm("Delete this saved item?"))return;const d=db();d[type]=d[type].filter(x=>x.id!==id);saveDb(d)};
+$("exportJson").onclick=()=>{const blob=new Blob([JSON.stringify({app:"AI Fashion Prompt Studio V2",version:2,...db()},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(val("backupName").replace(/\.json$/i,"").replace(/[\\/:*?"<>|]/g,"-")||"fashion-studio-v2-backup")+".json";a.click();URL.revokeObjectURL(a.href);$("backupStatus").textContent="JSON backup exported."};
+$("importJson").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.characters)||!Array.isArray(data.outfits))throw Error("Invalid backup format");const old=db();saveDb({characters:[...old.characters,...data.characters],outfits:[...old.outfits,...data.outfits]});$("backupStatus").textContent="Backup imported. Existing saved items were retained."}catch(err){$("backupStatus").className="status warn";$("backupStatus").textContent="Could not import: this file is not a valid V2 backup."}e.target.value=""};
+renderLibraries();update();
+</script>
+</body></html>

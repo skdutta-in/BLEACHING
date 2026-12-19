@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Fashion Prompt Studio V2</title>
+<!-- Favicon placeholder: replace favicon.svg with your own icon -->
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2b1640">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fashion Studio">
+<style>
+:root{--bg:#f5f4f8;--panel:#fff;--ink:#252333;--muted:#777487;--line:#e7e4ee;--accent:#7655c9;--accent2:#f0eafd;--good:#16845b;--warn:#a76612;--shadow:0 8px 28px #30224a0d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(120deg,#30234c,#7253b6);color:#fff;padding:25px max(20px,calc((100% - 1400px)/2))}
+header h1{margin:0;font-size:clamp(23px,3vw,32px)}header p{margin:5px 0 0;color:#e8e0f7}
+.wrap{max-width:1400px;margin:22px auto;padding:0 18px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 15px;cursor:pointer;font-weight:650}.tab.active{background:var(--accent);border-color:var(--accent);color:white}
+.layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(340px,.92fr);gap:18px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:19px;box-shadow:var(--shadow);margin-bottom:16px}
+.panel h2{font-size:19px;margin:0 0 4px}.sub{color:var(--muted);font-size:13px;margin:0 0 15px}
+h3{font-size:15px;margin:18px 0 9px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.field{min-width:0}.field label{display:block;font-size:12px;font-weight:700;color:#5d596d;margin-bottom:5px}
+input,select,textarea{width:100%;border:1px solid #dedbe7;border-radius:9px;padding:10px 11px;background:#fff;color:var(--ink);font:inherit;min-width:0}
+textarea{min-height:84px;resize:vertical}.wide{grid-column:1/-1}
+.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer;font:inherit}.btn:hover{filter:brightness(.96)}.btn.secondary{background:#eeeaf6;color:#49377b}.btn.outline{background:#fff;color:#55428a;border:1px solid #d8d0eb}.btn.dark{background:#33284c}.btn.small{padding:7px 10px;font-size:13px}.btn.danger{background:#fae9e9;color:#9b3030}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:12px;color:var(--muted)}.status{padding:10px 12px;border-radius:10px;background:#f3effc;color:#55428a;font-size:13px;margin:10px 0}.status.warn{background:#fff5e7;color:var(--warn)}.status.good{background:#eaf7f0;color:var(--good)}
+.outfit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.outfit-btn{background:#fbfaff;border:1px solid #e5def4;border-radius:12px;padding:12px;text-align:left;cursor:pointer}.outfit-btn b{display:block}.outfit-btn span{font-size:12px;color:var(--muted)}.outfit-btn:hover{border-color:var(--accent);background:#f5f0ff}
+.preview{position:sticky;top:14px}.prompt{min-height:330px;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;background:#fbfaff}.pill{display:inline-block;background:#f0eafd;color:#5a4196;border-radius:99px;padding:3px 8px;font-size:11px;margin:3px 3px 0 0}
+.list{display:flex;gap:7px;flex-wrap:wrap}.saved{border:1px solid var(--line);border-radius:10px;padding:9px;margin:7px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}.saved button{white-space:nowrap}
+
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.preview{position:static}}@media(max-width:560px){.grid,.grid.three{grid-template-columns:1fr}.wrap{padding:0 10px}.panel{padding:14px}.outfit-grid{grid-template-columns:1fr}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f5fa;--ink:#241a33;--muted:#6d667b;--line:#e6e1ee;--accent:#b02a6f;--accent2:#fbeaf3;--shadow:0 12px 32px #3b1d5412}
+body{font-family:Manrope,system-ui,sans-serif}
+header{background:#2b1640;padding-top:34px;padding-bottom:34px;border-bottom:5px solid #e8a33d}
+header h1,.panel h2{font-family:Fraunces,Georgia,serif}header h1{font-size:clamp(27px,4vw,42px);line-height:1.15}
+.toolbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0}
+.tab{border-radius:99px;min-height:44px}.tab.active{background:#2b1640;border-color:#2b1640}
+.panel{border-radius:22px;padding:24px}.panel h2{font-size:22px}
+input,select,textarea{border-radius:12px;min-height:46px;background-color:#fcfbfe}
+:focus-visible{outline:3px solid #e8a33d;outline-offset:2px}
+.btn{border-radius:99px;min-height:42px}.btn.secondary{background:var(--accent2);color:#8a1f56}.btn.outline{color:#2b1640;border-color:#cfc4dc}
+.outfit-btn{border-radius:16px;background:#fff;border-color:var(--line);font:inherit;color:inherit}.outfit-btn:hover{border-color:var(--accent);background:var(--accent2)}
+.prompt{background:#2b1640;color:#f6effb;border-radius:16px}.preview{top:76px;max-height:calc(100vh - 90px);overflow:auto}
+#mobileBar{display:none}
+.field.off{opacity:.45}.field.off select{background:#eee}
+.multi{position:relative}.multi summary{list-style:none;cursor:pointer;min-height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:#fcfbfe;font-size:14px}.multi summary::-webkit-details-marker{display:none}.multi summary::after{content:"▾";color:var(--muted)}
+.multi-list{position:absolute;z-index:8;left:0;right:0;top:calc(100% + 4px);max-height:240px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 8px;margin:0;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;color:var(--ink)}.chk:hover{background:var(--accent2)}.chk input{width:20px;min-height:0;height:20px;accent-color:var(--accent)}
+@media(max-width:900px){.preview{max-height:none}#mobileBar{display:flex;position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;justify-content:center;align-items:center;gap:12px;pointer-events:none}#mobileBar>*{pointer-events:auto;box-shadow:0 8px 24px #2b164055}#mobileCopy{flex:0 1 170px;min-height:48px}.toolbar>.actions{display:none}footer{padding-bottom:90px}}
+.fab{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;color:#2b1640;font-size:21px;line-height:1;cursor:pointer;padding:0}.fab:active{background:var(--accent2)}
+@media(max-width:560px){input,select,textarea{font-size:16px}.panel{padding:16px;border-radius:18px}.tabs{flex-wrap:nowrap;overflow-x:auto;max-width:100%}.tab{white-space:nowrap}header{padding-top:22px;padding-bottom:22px}}
+</style>
+<style>
+[hidden]{display:none!important}
+.field label.hasctl{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.lock{border:0;background:none;font-size:14px;min-width:34px;min-height:30px;padding:0;opacity:.4;cursor:pointer;border-radius:8px}.lock.on{opacity:1;background:var(--accent2)}
+.picker{width:100%;min-height:46px;text-align:left;font:inherit;font-size:14px;color:var(--ink);padding:0 36px 0 12px;border:1px solid var(--line);border-radius:12px;background:#fcfbfe;cursor:pointer;position:relative;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.picker::after{content:"▾";position:absolute;right:12px;color:var(--muted)}.picker:disabled{background:#eee;cursor:not-allowed}
+body.noscroll{overflow:hidden}
+.sheet{position:fixed;inset:0;z-index:50;background:#1a0f2899;display:flex;align-items:flex-end;justify-content:center}
+.sheet-card{background:#fff;width:100%;max-width:560px;max-height:82vh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 4px}.sheet-head h3{margin:0;font-family:Fraunces,Georgia,serif;font-size:18px}
+#sheetClose{border:0;background:var(--accent2);color:#8a1f56;border-radius:99px;min-width:40px;min-height:40px;font-size:16px;cursor:pointer}
+#sheetSearch{margin:8px 14px;width:calc(100% - 28px);font-size:16px}
+#sheetList{overflow:auto;padding:0 8px 12px}
+.srow{display:flex;align-items:center}.sopt{flex:1;text-align:left;background:none;border:0;min-height:46px;padding:0 10px;font:inherit;font-size:15px;color:var(--ink);border-radius:10px;cursor:pointer}.sopt:hover{background:var(--accent2)}.srow.cur .sopt{background:var(--accent2);color:#8a1f56;font-weight:700}
+.sstar{width:46px;min-height:46px;background:none;border:0;font-size:22px;color:#b9b2c6;cursor:pointer}.sstar.on{color:#e8a33d}
+.shead{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:12px 10px 4px}
+@media(min-width:700px){.sheet{align-items:center}.sheet-card{border-radius:22px;max-height:70vh}}
+.hist{margin-top:10px}.hist summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--muted);min-height:36px;display:flex;align-items:center}
+.tabs{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;overflow:visible!important;flex-wrap:nowrap;padding-bottom:10px}
+.tab{min-height:36px;padding:0 4px;font-size:13px;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;border-radius:99px}.tab .ti{font-size:14px}
+@media(min-width:700px){.tabs{width:auto;grid-template-columns:repeat(4,minmax(112px,auto))}}
+#sheetClose.done{padding:0 18px;font-weight:700;font-size:14px}
+</style>
+</head>
+<body>
+<header><h1>✦ AI Fashion Prompt Studio <span style="font-size:15px;opacity:.8">V2</span></h1><p>Design the character. Style the outfit. Control the scene. Build a reusable prompt.</p></header>
+<div class="wrap">
+<div class="toolbar">
+ <div class="tabs">
+  <button class="tab active" data-tab="character" title="Character Studio"><span class="ti">👤</span><span>Character</span></button>
+  <button class="tab" data-tab="outfit" title="Outfit Studio"><span class="ti">👗</span><span>Outfit</span></button>
+  <button class="tab" data-tab="scene" title="Scene Studio"><span class="ti">📷</span><span>Scene</span></button>
+  <button class="tab" data-tab="library" title="Backup"><span class="ti">💾</span><span>Backup</span></button>
+ </div>
+ <div style="margin-left:auto" class="actions"><button class="btn outline small" id="randomEverything">Random Everything</button><button class="btn secondary small" id="reset">Reset</button></div>
+</div>
+<div class="layout">
+<main>
+<section class="tabpage" id="page-character">
+ <div class="panel">
+  <h2>Character Studio</h2><p class="sub">Character design is user-controlled. Random Everything changes these fields only if you turn on the switch below; locked (🔒) fields are always kept.</p>
+  <label class="chk"><input type="checkbox" id="randChar"><span>Random Everything also changes my character</span></label>
+  <p class="hint" style="margin:0 0 12px">Age, mode and the text boxes are never randomised. In "Dress up an existing image" mode the character is never changed.</p>
+  <div class="grid">
+   <div class="field"><label>Mode</label><select id="mode"><option value="new">Create a new character</option><option value="existing">Dress up an existing image</option></select></div>
+   <div class="field"><label>Character name / label</label><input id="charName" placeholder="e.g. Maya"></div>
+   <div class="field"><label>Cultural / style identity</label><select id="culture"></select></div>
+   <div class="field"><label>Age appearance</label><select id="age"><option>Adult woman (25+)</option><option>Adult woman (30+)</option><option>Adult woman (40+)</option><option>Adult man (25+)</option><option>Adult non-binary person (25+)</option></select></div>
+   <div class="field"><label>Body type</label><select id="body"></select></div>
+   <div class="field"><label>Figure</label><select id="figure"></select></div>
+   <div class="field"><label>Bust size</label><select id="bust"></select></div>
+   <div class="field"><label>Waist size</label><select id="waist"></select></div>
+   <div class="field"><label>Hip size</label><select id="hip"></select></div>
+   <div class="field"><label>Shoulders</label><select id="shoulders"></select></div>
+   <div class="field"><label>Skin tone</label><select id="skin"></select></div>
+   <div class="field"><label>Hairstyle</label><select id="hair"></select></div>
+   <div class="field"><label>Hair colour</label><select id="hairColor"></select></div>
+   <div class="field"><label>Facial features</label><select id="faceShape"></select></div>
+   <div class="field"><label>Face / appearance details</label><input id="face" placeholder="Optional details, e.g. oval face, glasses"></div>
+   <div class="field wide"><label>Additional character description</label><textarea id="characterExtra" placeholder="Describe any other character details you want to control..."></textarea></div>
+  </div>
+  <div id="existingBox" class="hint" style="display:none;margin-top:15px">Attach your photo in the AI tool where you paste this prompt. The prompt tells the AI to keep the person unchanged and change only the requested items.</div>
+ </div>
+ <div class="panel"><h2>Character Library</h2><p class="sub">Save character profiles and reload them later. Character profiles do not include outfit or scene selections.</p>
+  <div class="grid"><div class="field"><label>Profile name</label><input id="profileName" placeholder="e.g. Maya - Bengali"></div><div class="field" style="align-self:end"><button class="btn" id="saveCharacter">Save current character</button></div></div><div id="characterStatus" class="hint" role="status"></div><div id="characterList"></div>
+ </div>
+</section>
+<section class="tabpage" id="page-outfit" hidden>
+ <div class="panel"><h2>Outfit Studio</h2><p class="sub">Choose each part of the outfit.</p>
+  <h3>Clothing selection</h3>
+  <div class="grid">
+   <div class="field"><label>Preset dress (disables upper &amp; lower)</label><select id="dress"></select></div>
+   <div class="field"><label>Dress colour</label><select id="dressColor"></select></div>
+   <div class="field"><label>Dress pattern / print</label><select id="dressPattern"></select></div>
+   <div class="field"><label>Upper garment</label><select id="top"></select></div>
+   <div class="field"><label>Lower garment</label><select id="bottom"></select></div>
+   <div class="field"><label>Upper colour</label><select id="topColor"></select></div>
+   <div class="field"><label>Lower colour</label><select id="bottomColor"></select></div>
+   <div class="field"><label>Upper pattern / print</label><select id="topPattern"></select></div>
+   <div class="field"><label>Lower pattern / print</label><select id="bottomPattern"></select></div>
+   <div class="field"><label>Fabric</label><select id="fabric"></select></div>
+   <div class="field"><label>Fit</label><select id="fit"></select></div>
+   <div class="field"><label>Neckline</label><select id="neckline"></select></div>
+   <div class="field"><label>Sleeves</label><select id="sleeves"></select></div>
+   <div class="field"><label>Makeup</label><select id="makeup"></select></div>
+   <div class="field"><label>Accessories</label><input type="hidden" id="accessories"></div>
+   <div class="field"><label>Styling detail</label><input id="styling" placeholder="e.g. belt, subtle jewellery, layered look"></div>
+   <div class="field wide"><label>Custom outfit instructions</label><textarea id="outfitExtra" placeholder="Any specific garment, design or styling details..."></textarea></div>
+  </div>
+ </div>
+ <div class="panel"><h2>Outfit Library</h2><p class="sub">Save, reuse and manage outfit combinations locally in this browser.</p><div class="grid"><div class="field"><label>Outfit name</label><input id="outfitName" placeholder="e.g. Red evening look"></div><div class="field" style="align-self:end"><button class="btn" id="saveOutfit">Save current outfit</button></div></div><div id="outfitStatus" class="status" role="status">Saved outfits appear here.</div><div id="outfitList"></div></div>
+</section>
+<section class="tabpage" id="page-scene" hidden>
+ <div class="panel"><h2>Scene Studio</h2><p class="sub">Pose, background and photography settings are independent from clothing.</p>
+  <div class="grid">
+   <div class="field"><label>Pose</label><select id="pose"></select></div>
+   <div class="field"><label>Background</label><select id="background"></select></div>
+   <div class="field"><label>Expression</label><select id="expression"></select></div>
+   <div class="field"><label>Hand gesture</label><select id="gesture"></select></div>
+   <div class="field"><label>Lighting</label><select id="lighting"></select></div>
+   <div class="field"><label>Camera angle</label><select id="camera"></select></div>
+   <div class="field"><label>Shot type</label><select id="shot"></select></div>
+   <div class="field"><label>Aspect ratio</label><select id="ratio"></select></div>
+   <div class="field"><label>Image quality</label><select id="quality"></select></div>
+   <div class="field"><label>Extra scene instructions</label><input id="sceneExtra" placeholder="Optional scene details"></div>
+  </div>
+  <h3>Independent random controls</h3><div class="actions"><button class="btn secondary" id="randomPose">Random Pose</button><button class="btn secondary" id="randomBg">Random Background</button><button class="btn secondary" id="randomScene">Random Scene</button><button class="btn secondary" id="randomLighting">Random Lighting</button></div>
+ </div>
+ <div class="panel"><h2>Scene Library</h2><p class="sub">Save and reuse pose, background and photography settings.</p><div class="grid"><div class="field"><label>Scene name</label><input id="sceneName" placeholder="e.g. Rooftop golden hour"></div><div class="field" style="align-self:end"><button class="btn" id="saveScene">Save current scene</button></div></div><div id="sceneStatus" class="hint" role="status"></div><div id="sceneList"></div></div>
+</section>
+<section class="tabpage" id="page-library" hidden>
+ <div class="panel"><h2>Backup and portability</h2><p class="sub">Export saved profiles and outfits as a JSON backup, or import a backup created by this V2 studio.</p><div class="field" style="margin-bottom:10px"><label for="backupName">Backup file name</label><input id="backupName" placeholder="fashion-studio-v2-backup"></div><div class="actions"><button class="btn" id="exportJson">Export JSON backup</button><label class="btn secondary" for="importJson" style="cursor:pointer">Import JSON backup</label><input id="importJson" type="file" accept=".json,application/json" hidden></div><div id="backupStatus" class="status">Your saved data is stored locally in this browser.</div></div>
+ <div class="panel"><h2>Install as an app</h2><p class="sub">On Chrome or Edge, the button below appears when your browser allows installing this site. If it does not appear, open the browser menu (⋮) and choose Install app or Add to Home screen. On iPhone use Safari: Share, then Add to Home Screen.</p><button class="btn outline small" id="installBtn" hidden>Install app</button></div>
+ <div class="panel"><h2>About V2</h2><p class="sub">Standalone prompt generator. It does not generate images or upload reference photos. Copy the finished prompt into your preferred image-generation tool.</p><div class="list"><span class="pill">No API key</span><span class="pill">No backend</span><span class="pill">Local storage</span><span class="pill">Responsive layout</span></div></div>
+</section>
+</main>
+<aside class="preview">
+ <div class="panel"><h2>Prompt Studio</h2><p class="sub">Live preview updates as you make selections.</p>
+  <div class="actions" style="margin-bottom:10px"><button class="btn small" id="copyPrompt">Copy prompt</button><button class="btn outline small" id="downloadPrompt">Download TXT</button></div>
+  <div class="field" style="margin-bottom:8px"><label for="promptStyle">Prompt style</label><select id="promptStyle"><option value="natural">Natural paragraph</option><option value="structured">Structured sections</option></select></div>
+  <label class="chk"><input type="checkbox" id="polish" checked><span>Polish wording (natural style)</span></label>
+  <label class="chk"><input type="checkbox" id="avoidLine" checked><span>Add "avoid" line</span></label>
+  <textarea id="prompt" class="prompt" spellcheck="false"></textarea>
+  <div class="actions" style="margin-top:10px"><button class="btn secondary small" id="refreshPrompt">Refresh prompt</button><button class="btn outline small" id="clearCustom">Clear custom instructions</button></div>
+  <div id="copyStatus" class="hint" style="margin-top:8px">Prompt is generated locally in your browser.</div>
+  <details class="hist" id="histWrap"><summary id="histSummary">History (0)</summary><div id="histList"></div></details>
+ </div>
+ <div class="panel"><h2>Current configuration</h2><div id="summary" class="hint"></div></div>
+</aside>
+</div>
+</div>
+<div id="mobileBar"><button class="fab" id="mobileReset" type="button" aria-label="Reset" title="Reset">↺</button><button class="btn" id="mobileCopy" type="button" onclick="document.getElementById('copyPrompt').click();this.textContent='Prompt copied';setTimeout(()=>this.textContent='Copy prompt',1500)">Copy prompt</button><button class="fab" id="mobileRandom" type="button" aria-label="Random Everything" title="Random Everything">🎲</button></div>
+<footer>AI Fashion Prompt Studio V2 · Standalone HTML · Your selections remain in this browser</footer>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden><div class="sheet-card"><div class="sheet-head"><h3 id="sheetTitle">Choose</h3><button type="button" id="sheetClose" aria-label="Close">✕</button></div><input id="sheetSearch" placeholder="Search…" autocomplete="off"><div id="sheetList"></div></div></div>
+<script src="options.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+if(!window.STUDIO_OPTIONS){alert("options.js is missing or has a typo. Keep it in the same folder and check commas and quotes.");}
+const OPTIONS=window.STUDIO_OPTIONS.dropdowns,RULES=window.STUDIO_OPTIONS.rules;
+const EMPTY=/^(Not specified|Select body type)$/;
+const SKIP=x=>x==="Not applicable"||EMPTY.test(x)||x.startsWith("Random")||x.startsWith("Custom");
+const list=id=>OPTIONS[id].filter(x=>!SKIP(x));
+Object.entries(OPTIONS).forEach(([id,a])=>{const el=$(id);if(!el||id==="age"||id==="mode")return;el.replaceChildren(...a.map(t=>new Option(t,EMPTY.test(t)?"":t)))});
+const poses=list("pose"),bgs=list("background"),tops=list("top"),bottoms=list("bottom"),colors=list("topColor"),topPatterns=list("topPattern"),bottomPatterns=list("bottomPattern"),fabrics=list("fabric");
+const charFields=["charName","culture","age","body","figure","bust","waist","hip","shoulders","skin","hair","hairColor","faceShape","face","characterExtra"];
+const outfitFields=["dress","dressColor","dressPattern","top","bottom","topColor","bottomColor","topPattern","bottomPattern","fabric","fit","neckline","sleeves","makeup","accessories","styling","outfitExtra"];
+const sceneFields=["pose","background","expression","gesture","lighting","camera","shot","ratio","quality","sceneExtra"];
+const fields=["mode",...charFields,...outfitFields.filter(x=>x!=="accessories"),...sceneFields];
+function val(id){return $(id).value.trim()}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function get(id){return $(id).value}
+function set(id,v){$(id).value=v;if(id==="accessories")syncAcc()}
+const clr=v=>v&&!v.startsWith("Random")?v+" ":"";
+// Accessories multi-select
+function syncAcc(){const sel=get("accessories")?get("accessories").split("|"):[],b=$("pk_accessories");if(b)b.textContent=sel.length?(sel.length<=2?sel.join(", "):sel.length+" selected"):"None selected"}
+// Preset dress switch
+const GARMENT=["top","bottom","topColor","bottomColor","topPattern","bottomPattern"];
+function syncDress(){const on=!!val("dress");GARMENT.forEach(id=>{$(id).disabled=on;$(id).closest(".field").classList.toggle("off",on)});["dressColor","dressPattern"].forEach(id=>{$(id).disabled=!on;$(id).closest(".field").classList.toggle("off",!on)})}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tabpage").forEach(x=>x.hidden=x.id!=="page-"+b.dataset.tab)}));
+$("mode").addEventListener("change",()=>{$("existingBox").style.display=get("mode")==="existing"?"block":"none";update()});
+function buildStructured(){
+ const existing=get("mode")==="existing";
+ const character=existing?"Use the uploaded reference image as the source character.":`${get("age")}, ${get("culture")} style character.`;
+ const sizes=existing?[]:[["Bust","bust"],["Waist","waist"],["Hips","hip"],["Shoulders","shoulders"]].map(([n,i])=>val(i)?`${n}: ${val(i)}.`:"");
+ const c=[character,`Body type: ${get("body")||"user-defined"}.`,`Figure: ${get("figure")}.`,`Skin tone: ${get("skin")}.`,`Hairstyle: ${get("hair")}; hair colour: ${get("hairColor")}.`,...sizes,(!existing&&val("faceShape"))?`Facial features: ${val("faceShape")}.`:"",get("face")?`Face details: ${get("face")}.`:"",get("characterExtra")].filter(Boolean).join(" ");
+ const dress=val("dress"),top=val("top"),bottom=val("bottom");
+ let outfit;
+ if(dress){outfit=`Outfit: ${clr(get("dressColor"))}${dress}. Pattern: ${get("dressPattern")}. Fit: ${get("fit")}. Fabric: ${get("fabric")}. Neckline: ${get("neckline")}. Sleeves: ${get("sleeves")}.`}
+ else{const cl=[];
+  if(top&&top!=="Not applicable")cl.push(`${clr(get("topColor"))}${top}`);
+  if(bottom&&bottom!=="Not applicable")cl.push(`${clr(get("bottomColor"))}${bottom}`);
+  outfit=cl.length?`Outfit: ${cl.join(" with ")}. Fit: ${get("fit")}. Fabric: ${get("fabric")}. Upper pattern: ${get("topPattern")}. Lower pattern: ${get("bottomPattern")}. Neckline: ${get("neckline")}. Sleeves: ${get("sleeves")}.`:"Outfit: create clothing according to the user's custom instructions."}
+ const acc=get("accessories")?get("accessories").split("|").join(", "):"";
+ outfit+=[val("makeup")?` Makeup: ${val("makeup")}.`:"",acc?` Accessories: ${acc}.`:"",get("styling")?` Styling: ${get("styling")}.`:"",get("outfitExtra")?" "+get("outfitExtra"):""].join("");
+ const keep=existing?"\n\nREFERENCE PRESERVATION: Keep the person in the reference image exactly as they are (face, body shape, skin tone, hair) and change only the requested items. Preserve the original pose and background unless explicitly changed.":"";
+ const neg=existing?"no body reshaping, no unintended identity change, no distorted anatomy, no extra limbs or fingers, no text, no watermark.":"no distorted anatomy, no extra limbs or fingers, no text, no watermark.";
+ return `${c}\n\n${outfit}\n\nPOSE AND EXPRESSION: ${get("pose")}. Expression: ${get("expression")}. Hand gesture: ${get("gesture")}.\n\nBACKGROUND AND PHOTOGRAPHY: ${get("background")}. Lighting: ${get("lighting")}. Camera: ${get("camera")}; ${get("shot")}; aspect ratio ${get("ratio")}. ${get("sceneExtra")}${keep}\n\nQUALITY: ${get("quality")}. Realistic garment construction, natural fabric tension, folds, seams and fit; coherent anatomy, natural proportions and polished professional composition.${$("avoidLine").checked?`\n\nNEGATIVE INSTRUCTIONS: ${neg}`:""}`;
+}
+// ---- Natural paragraph prompt ----
+const low=s=>s.toLowerCase();
+const art=s=>/^[aeiou]/i.test(s)?"an "+s:"a "+s;
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const SKIPV=v=>!v||/^(User-defined|Choose naturally|Not specified|General \/ unspecified|Custom)/i.test(v);
+const joinAnd=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+function patPhrase(v){if(!v||/^Solid/i.test(v))return"";if(/^Random/i.test(v))return"an assorted pattern";return art(low(v))}
+function buildNatural(){
+ const existing=get("mode")==="existing",polish=$("polish").checked,A=get("age");
+ const woman=/woman/i.test(A),man=/man\b/i.test(A)&&!woman;
+ const [Pr,pr,Po]=existing?["They","they","their"]:woman?["She","she","her"]:man?["He","he","his"]:["They","they","their"];
+ const be=Pr==="They"?"are":"is",have=Pr==="They"?"have":"has";
+ const noun=woman?"woman":man?"man":"person",age=(A.match(/\((\d+)/)||[])[1];
+ const S=[];
+ // opening
+ const shot=get("shot");
+ if(existing){S.push(`${cap(low(shot))} edit of the uploaded reference image, keeping the person exactly as they are (face, body shape, skin tone and hair) and changing only the requested items.`)}
+ else{
+  const skin=SKIPV(get("skin"))?"":`${low(get("skin"))} skin tone`;
+  let f=val("faceShape"),face=f?(/s$/i.test(f)?low(f):art(low(f))):"";
+  const traits=[skin,face].filter(Boolean);
+  const who=`${age?age+"-year-old ":""}${SKIPV(get("culture"))?"":get("culture")+" "}${noun}`;
+  S.push(`${cap(low(shot))} of ${art((polish?"stunning ":"")+who)}${traits.length?" with "+joinAnd(traits):""}.`);
+  const body=SKIPV(get("body"))?"":low(get("body"))+" build",fig=SKIPV(get("figure"))?"":art(low(get("figure")))+" figure";
+  const sz=[];[["bust","bust"],["waist","waist"],["hip","hips"]].forEach(([id,n])=>{if(val(id))sz.push(id==="hip"?`${low(val(id))} hips`:art(low(val(id)))+" "+n)});
+  if(val("shoulders"))sz.push(/^Proportionate/i.test(val("shoulders"))?"shoulders proportionate to the hips":`${low(val("shoulders"))} shoulders`);
+  const bp=[];if(body)bp.push(art(body)+(fig?" with "+fig:""));else if(fig)bp.push(fig);
+  const lead=bp.length?`${Pr} ${have} ${bp[0]}`:"";
+  if(lead&&sz.length)S.push(`${lead}, featuring ${joinAnd(sz)}.`);else if(lead)S.push(lead+".");else if(sz.length)S.push(`${Po} figure features ${joinAnd(sz)}.`);
+  const hc=SKIPV(get("hairColor"))?"":low(get("hairColor")),hs=SKIPV(get("hair"))?"":`${polish?"elegantly ":""}styled in a ${low(get("hair"))} style`;
+  if(hc||hs)S.push(`${cap(Po)} hair is ${[hc,hs].filter(Boolean).join(" and ")}.`);
+  if(get("face"))S.push(`Face details: ${get("face")}.`);
+  if(get("characterExtra"))S.push(get("characterExtra").replace(/\.?$/,"."));
+ }
+ // outfit
+ const dress=val("dress"),fit=SKIPV(get("fit"))?"":low(get("fit")),fab=SKIPV(get("fabric"))?"":low(get("fabric"));
+ const neck=SKIPV(get("neckline"))?"":(/neck(line)?$/i.test(get("neckline"))?low(get("neckline")):low(get("neckline"))+" neckline");
+ const slv=SKIPV(get("sleeves"))?"":(/sleeve/i.test(get("sleeves"))?low(get("sleeves")):low(get("sleeves"))+" cut");
+ const nk=[neck&&art(neck),slv].filter(Boolean);
+ let outfit="";
+ if(dress){const base=`${fit?fit+" ":""}${low(clr(get("dressColor")))}${low(dress)}`,pp=patPhrase(get("dressPattern"));
+  outfit=`${Pr} ${be} wearing ${art(base)}${fab?" made of "+fab:""}${pp?(fab?" with ":", featuring ")+pp:""}${nk.length?", with "+joinAnd(nk):""}.`}
+ else{const g=[];[["top","topColor","topPattern"],["bottom","bottomColor","bottomPattern"]].forEach(([k,c,p])=>{const v=val(k);if(v&&v!=="Not applicable"){const pp=patPhrase(get(p));g.push(`${low(clr(get(c)))}${low(v)}${pp?" with "+pp:""}`)}});
+  if(g.length){g[0]=art(g[0]);outfit=`${Pr} ${be} wearing ${joinAnd(g)}${fab?" in "+fab:""}${fit?", cut with a "+fit+" fit":""}${nk.length?", with "+joinAnd(nk):""}.`}}
+ if(outfit)S.push(outfit);
+ if(val("makeup"))S.push(`${cap(Po)} makeup look is ${low(val("makeup"))}.`);
+ const acc=get("accessories")?get("accessories").split("|").map(low):[];
+ if(acc.length)S.push(`${cap(Po)} accessories include ${joinAnd(acc)}.`);
+ if(get("styling"))S.push(get("styling").replace(/\.?$/,"."));
+ if(get("outfitExtra"))S.push(get("outfitExtra").replace(/\.?$/,"."));
+ // scene
+ S.push(`Pose: ${low(get("pose"))}, with ${low(get("expression"))} and ${low(get("gesture"))}.`);
+ S.push(`Background: ${low(get("background"))}, with ${low(get("lighting"))}.`);
+ if(existing)S.push("Preserve the original pose and background unless explicitly changed.");
+ if(get("sceneExtra"))S.push(get("sceneExtra").replace(/\.?$/,"."));
+ S.push(`${get("quality")}, ${low(get("camera"))}, ${get("ratio")} aspect ratio${polish?", polished professional composition with realistic garment construction, natural fabric tension, folds and seams":""}.`);
+ if($("avoidLine").checked)S.push(existing?"Avoid body reshaping, changes to the person's identity, distorted anatomy, extra limbs or fingers, text and watermarks.":"Avoid distorted anatomy, extra limbs or fingers, text and watermarks.");
+ return S.join(" ");
+}
+function buildPrompt(){return $("promptStyle").value==="structured"?buildStructured():buildNatural()}
+const PREF="fashionPromptStudioPrefs";
+try{const p=JSON.parse(localStorage.getItem(PREF)||"{}");if(p.style)$("promptStyle").value=p.style;if("polish" in p)$("polish").checked=p.polish;if("avoid" in p)$("avoidLine").checked=p.avoid;if("randChar" in p)$("randChar").checked=p.randChar}catch(e){}
+["promptStyle","polish","avoidLine","randChar"].forEach(id=>$(id).addEventListener("change",()=>{try{localStorage.setItem(PREF,JSON.stringify({style:$("promptStyle").value,polish:$("polish").checked,avoid:$("avoidLine").checked,randChar:$("randChar").checked}))}catch(e){}update()}));
+function update(){syncDress();refreshPickers();scheduleSave();$("polish").disabled=$("promptStyle").value==="structured";$("prompt").value=buildPrompt();$("summary").innerHTML=[`<b>Mode:</b> ${get("mode")==="existing"?"Existing image":"New character"}`,`<b>Body:</b> ${get("body")||"Not selected"}`,`<b>Outfit:</b> ${val("dress")||((get("top")||"Unspecified")+" / "+(get("bottom")||"Unspecified"))}`,`<b>Pose:</b> ${get("pose")}`,`<b>Background:</b> ${get("background")}`].join("<br>")}
+fields.forEach(id=>$(id).addEventListener("input",update));
+$("randomPose").onclick=()=>{set("pose",pick(poses));update()};
+$("randomBg").onclick=()=>{set("background",pick(bgs));update()};
+$("randomScene").onclick=()=>{setU("pose",pick(poses));setU("background",pick(bgs));update()};
+$("randomLighting").onclick=()=>{set("lighting",pick(list("lighting")));update()};
+$("randomEverything").onclick=()=>{if($("randChar").checked&&get("mode")!=="existing")randomCharacter();if(!get("body")){document.querySelector('[data-tab="character"]').click();alert("Please choose a body type first, or turn on 'Random Everything also changes my character'.");return;}randomOutfit();setU("pose",pick(poses));setU("background",pick(bgs));setU("lighting",pick(list("lighting")));update()};
+$("reset").onclick=()=>{if(!confirm("Reset all current selections? Saved libraries will remain."))return;document.querySelectorAll("input:not([type=file]):not([type=checkbox]),textarea").forEach(x=>x.value="");document.querySelectorAll("select").forEach(x=>x.selectedIndex=0);syncAcc();$("existingBox").style.display="none";locked.clear();renderLocks();update()};
+$("refreshPrompt").onclick=update;
+$("clearCustom").onclick=()=>{["characterExtra","face","outfitExtra","styling","sceneExtra"].forEach(x=>set(x,""));update()};
+$("copyPrompt").onclick=async()=>{try{await navigator.clipboard.writeText($("prompt").value);addHistory();$("copyStatus").textContent="Prompt copied to clipboard."}catch(e){$("prompt").select();document.execCommand("copy");addHistory();$("copyStatus").textContent="Prompt copied (fallback method)."}};
+$("downloadPrompt").onclick=()=>{const blob=new Blob([$("prompt").value],{type:"text/plain"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="fashion-prompt.txt";addHistory();a.click();URL.revokeObjectURL(a.href)};
+// Libraries
+const KEY="fashionPromptStudioV3",TYPES=["characters","outfits","scenes"];
+function db(){let d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}TYPES.forEach(t=>{if(!Array.isArray(d[t]))d[t]=[]});return d}
+function saveDb(d){localStorage.setItem(KEY,JSON.stringify(d));renderLibraries()}
+function snapshot(ids){const o={};ids.forEach(id=>o[id]=get(id));return o}
+function apply(o){Object.keys(o).forEach(id=>{if($(id))set(id,o[id])});update()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+const LIB={characters:{name:"profileName",fields:charFields,label:"Character",status:"characterStatus",tab:"character",btn:"Load",list:"characterList",empty:"No saved characters yet."},
+ outfits:{name:"outfitName",fields:outfitFields,label:"Outfit",status:"outfitStatus",tab:"outfit",btn:"Apply",list:"outfitList",empty:"No saved outfits yet."},
+ scenes:{name:"sceneName",fields:sceneFields,label:"Scene",status:"sceneStatus",tab:"scene",btn:"Apply",list:"sceneList",empty:"No saved scenes yet."}};
+const SAVE={saveCharacter:"characters",saveOutfit:"outfits",saveScene:"scenes"};
+Object.entries(SAVE).forEach(([btn,t])=>{$(btn).onclick=()=>{const L=LIB[t],d=db(),name=val(L.name)||(t==="characters"&&val("charName"))||L.label+" "+(d[t].length+1);d[t].push({id:Date.now(),name,data:snapshot(L.fields)});saveDb(d);$(L.status).textContent=L.label+" saved to your library."}});
+function renderLibraries(){const d=db();TYPES.forEach(t=>{const L=LIB[t];$(L.list).innerHTML=d[t].length?d[t].map(x=>`<div class="saved"><span><b>${esc(x.name)}</b><br><small>${L.label}</small></span><span><button class="btn small" onclick="loadItem('${t}',${x.id})">${L.btn}</button> <button class="btn danger small" onclick="deleteItem('${t}',${x.id})">Delete</button></span></div>`).join(""):`<p class='hint'>${L.empty}</p>`})}
+window.loadItem=(t,id)=>{const x=db()[t].find(x=>x.id===id);if(x){apply(x.data);document.querySelector(`[data-tab="${LIB[t].tab}"]`).click()}};
+window.deleteItem=(t,id)=>{if(!confirm("Delete this saved item?"))return;const d=db();d[t]=d[t].filter(x=>x.id!==id);saveDb(d)};
+$("exportJson").onclick=()=>{const blob=new Blob([JSON.stringify({app:"AI Fashion Prompt Studio",version:3,...db(),favourites:favs},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(val("backupName").replace(/\.json$/i,"").replace(/[\\/:*?"<>|]/g,"-")||"fashion-studio-backup")+".json";a.click();URL.revokeObjectURL(a.href);$("backupStatus").textContent="JSON backup exported."};
+$("importJson").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(data.version!==3||!TYPES.every(t=>Array.isArray(data[t])))throw Error("Invalid");const old=db(),n={};TYPES.forEach(t=>n[t]=[...old[t],...data[t]]);if(data.favourites&&typeof data.favourites==="object")mergeFavs(data.favourites);saveDb(n);$("backupStatus").className="status";$("backupStatus").textContent="Backup imported. Existing saved items were retained."}catch(err){$("backupStatus").className="status warn";$("backupStatus").textContent="Could not import: this file is not a valid backup from this version."}e.target.value=""};
+// ===== Lock, favourites, search sheet, autosave, history, install =====
+const locked=new Set();
+const LOCKABLE=["culture","body","figure","bust","waist","hip","shoulders","skin","hair","hairColor","faceShape"].concat(["dress","dressColor","dressPattern","top","bottom","topColor","bottomColor","topPattern","bottomPattern","fabric","fit","styling","pose","background","lighting"]);
+function setU(id,v){if(!locked.has(id))set(id,v)}
+const charList=id=>OPTIONS[id].filter(x=>!SKIP(x)&&!/^(User-defined|General \/ unspecified)/i.test(x));
+function randomCharacter(){["culture","body","figure","bust","waist","hip","shoulders","skin","hair","hairColor","faceShape"].forEach(id=>setU(id,pick(charList(id))))}
+LOCKABLE.forEach(id=>{const lab=$(id).closest(".field").querySelector("label");lab.classList.add("hasctl");const b=document.createElement("button");b.type="button";b.className="lock";b.dataset.id=id;b.title="Lock: Random Everything will keep this value";b.setAttribute("aria-label","Lock this field");b.onclick=e=>{e.preventDefault();locked.has(id)?locked.delete(id):locked.add(id);renderLocks();scheduleSave()};lab.appendChild(b)});
+function renderLocks(){document.querySelectorAll(".lock").forEach(b=>{const on=locked.has(b.dataset.id);b.textContent=on?"🔒":"🔓";b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})}
+function randomOutfit(){
+ if(!locked.has("dress"))set("dress","");
+ if(val("dress")){setU("dressColor",pick(list("dressColor")));setU("dressPattern",pick(list("dressPattern")))}
+ else{setU("top",pick(tops));setU("bottom",pick(bottoms));setU("topColor",pick(colors));setU("bottomColor",pick(colors));setU("topPattern",pick(topPatterns));setU("bottomPattern",pick(bottomPatterns))}
+ setU("fabric",pick(fabrics));setU("fit",OPTIONS.fit.find(x=>/hugging/i.test(x))||OPTIONS.fit[0]);setU("styling",pick(RULES.randomStyling));update();
+}
+// Favourites + search sheet
+const FAVK="fashionPromptStudioFavs";let favs={};try{favs=JSON.parse(localStorage.getItem(FAVK))||{}}catch(e){}
+function saveFavs(){try{localStorage.setItem(FAVK,JSON.stringify(favs))}catch(e){}}
+function mergeFavs(o){Object.entries(o).forEach(([k,a])=>{if(Array.isArray(a))favs[k]=[...new Set([...(favs[k]||[]),...a.filter(x=>typeof x==="string")])]});saveFavs()}
+const PICK=[...document.querySelectorAll("select")].map(x=>x.id).filter(Boolean);
+PICK.forEach(id=>{const s=$(id),b=document.createElement("button");b.type="button";b.className="picker";b.id="pk_"+id;b.onclick=()=>openSheet(id);s.style.display="none";s.insertAdjacentElement("afterend",b)});
+{const b=document.createElement("button");b.type="button";b.className="picker";b.id="pk_accessories";b.onclick=()=>openSheet("accessories");$("accessories").insertAdjacentElement("afterend",b)}
+function refreshPickers(){PICK.forEach(id=>{const s=$(id),b=$("pk_"+id),o=s.options[s.selectedIndex];b.textContent=o?o.text:"Select…";b.disabled=s.disabled});syncAcc()}
+let sheetId=null;
+function openSheet(id){sheetId=id;const lab=$(id).closest(".field").querySelector("label"),t=[...lab.childNodes].find(n=>n.nodeType===3);$("sheetTitle").textContent=t?t.textContent.trim():id;$("sheetClose").textContent=id==="accessories"?"Done":"✕";$("sheetClose").classList.toggle("done",id==="accessories");$("sheetSearch").value="";$("sheet").hidden=false;document.body.classList.add("noscroll");renderSheet();if(matchMedia("(hover:hover)").matches)$("sheetSearch").focus()}
+function closeSheet(){$("sheet").hidden=true;document.body.classList.remove("noscroll");sheetId=null}
+function renderSheet(){const multi=sheetId==="accessories",q=$("sheetSearch").value.trim().toLowerCase(),fv=favs[sheetId]||[],sel=multi&&get("accessories")?get("accessories").split("|"):[];
+ const src=multi?OPTIONS.accessories.map((t,i)=>({i,t,v:t})):[...$(sheetId).options].map((o,i)=>({i,t:o.text,v:o.value}));
+ const all=src.filter(x=>!q||x.t.toLowerCase().includes(q));
+ const f=all.filter(x=>fv.includes(x.t)),r=all.filter(x=>!fv.includes(x.t));
+ const row=x=>{const cur=multi?sel.includes(x.t):x.i===$(sheetId).selectedIndex;return `<div class="srow${cur?" cur":""}"><button type="button" class="sopt" data-i="${x.i}" data-t="${esc(x.t)}">${multi?(cur?"☑ ":"☐ "):""}${esc(x.t)}</button>${x.v===""?"":`<button type="button" class="sstar${fv.includes(x.t)?" on":""}" data-t="${esc(x.t)}" aria-label="Toggle favourite">${fv.includes(x.t)?"★":"☆"}</button>`}</div>`};
+ const keep=$("sheetList").scrollTop;
+ $("sheetList").innerHTML=(f.length?`<div class="shead">★ Favourites</div>`+f.map(row).join(""):"")+(r.length?(f.length?`<div class="shead">All options</div>`:"")+r.map(row).join(""):"")||"<p class='hint' style='padding:10px'>No matches.</p>";
+ $("sheetList").scrollTop=keep}
+$("sheetSearch").addEventListener("input",renderSheet);
+$("sheetSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){const b=$("sheetList").querySelector(".sopt");if(b)b.click()}});
+$("sheetClose").onclick=closeSheet;
+$("sheet").addEventListener("click",e=>{if(e.target===$("sheet"))closeSheet()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)closeSheet()});
+$("sheetList").addEventListener("click",e=>{const o=e.target.closest(".sopt"),st=e.target.closest(".sstar");
+ if(o&&sheetId==="accessories"){const t=o.dataset.t,a=get("accessories")?get("accessories").split("|"):[];$("accessories").value=(a.includes(t)?a.filter(x=>x!==t):OPTIONS.accessories.filter(x=>a.includes(x)||x===t)).join("|");syncAcc();update();renderSheet()}
+ else if(o){const s=$(sheetId);s.selectedIndex=+o.dataset.i;s.dispatchEvent(new Event("input",{bubbles:true}));s.dispatchEvent(new Event("change",{bubbles:true}));closeSheet()}
+ else if(st){const a=favs[sheetId]||[],t=st.dataset.t;favs[sheetId]=a.includes(t)?a.filter(x=>x!==t):[...a,t];saveFavs();renderSheet()}});
+// Autosave
+const AUTO="fashionPromptStudioAuto",ALL=["mode",...charFields,...outfitFields,...sceneFields];
+let saveTimer;function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(autosave,300)}
+function autosave(){try{localStorage.setItem(AUTO,JSON.stringify({v:snapshot(ALL),locks:[...locked]}))}catch(e){}}
+window.addEventListener("pagehide",autosave);document.addEventListener("visibilitychange",()=>{if(document.hidden)autosave()});
+function showMode(){$("existingBox").style.display=get("mode")==="existing"?"block":"none"}
+function restoreAuto(){try{const a=JSON.parse(localStorage.getItem(AUTO)||"null");if(!a)return;Object.entries(a.v||{}).forEach(([id,v])=>{const el=$(id);if(!el||typeof v!=="string")return;if(el.tagName==="SELECT"&&![...el.options].some(o=>o.value===v))return;set(id,v)});(a.locks||[]).forEach(x=>locked.add(x));showMode()}catch(e){}}
+// History
+const HK="fashionPromptStudioHistory";
+function hist(){try{const a=JSON.parse(localStorage.getItem(HK));return Array.isArray(a)?a:[]}catch(e){return[]}}
+function addHistory(){const h=hist(),text=$("prompt").value;if(!text||(h[0]&&h[0].text===text))return;h.unshift({time:Date.now(),text,data:snapshot(ALL)});try{localStorage.setItem(HK,JSON.stringify(h.slice(0,10)))}catch(e){}renderHistory()}
+function renderHistory(){const h=hist();$("histSummary").textContent=`History (${h.length})`;$("histList").innerHTML=h.length?h.map((x,i)=>`<div class="saved"><span><b>${esc(x.text.slice(0,60))}…</b><br><small>${new Date(x.time).toLocaleString()}</small></span><span><button class="btn small" data-h="${i}" data-a="restore">Restore</button> <button class="btn outline small" data-h="${i}" data-a="copy">Copy</button></span></div>`).join(""):"<p class='hint'>Prompts you copy or download appear here (last 10).</p>"}
+$("histList").addEventListener("click",async e=>{const b=e.target.closest("button[data-h]");if(!b)return;const x=hist()[+b.dataset.h];if(!x)return;
+ if(b.dataset.a==="restore"){apply(x.data);showMode();$("copyStatus").textContent="Settings restored from history."}
+ else{try{await navigator.clipboard.writeText(x.text);$("copyStatus").textContent="Old prompt copied."}catch(err){$("copyStatus").textContent="Could not copy automatically."}}});
+// Install app + offline
+let dip;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;$("installBtn").hidden=false});
+$("installBtn").onclick=async()=>{if(!dip)return;dip.prompt();try{await dip.userChoice}catch(e){}dip=null;$("installBtn").hidden=true};
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
+$("mobileReset").onclick=()=>$("reset").click();$("mobileRandom").onclick=()=>$("randomEverything").click();
+restoreAuto();renderLocks();renderHistory();
+syncAcc();renderLibraries();update();
+</script>
+</body></html>
