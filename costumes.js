@@ -1,4 +1,4 @@
-// Costume / character style list for AI Fashion Prompt Studio.
+// Costume / character style list for BLEACHING STUDIO.
 // The menu shows "name". The prompt uses only "description" (the character name is never sent).
 // Keep the quotes and commas. If this file is missing or has a typo, the Costume menu hides itself
 // and the rest of the site works as normal.
@@ -165,7 +165,7 @@ window.STUDIO_COSTUMES = [
   { category: "Bold and sultry", name: "Thigh-high boots look", description: "a forest-green ribbed knit mini dress with a turtleneck and a body-skimming fit, black thigh-high suede boots, a cropped leather jacket, layered necklaces, and a straight sleek bob", disables: ["fit"] },
   { category: "Bold and sultry", name: "Cabaret belly dancer", description: "a jewelled two-piece cabaret costume with a coin-fringed bralette, a low-slung beaded belt over a sheer-panelled fishtail skirt, bare midriff, finger cymbals, kohl-rimmed eyes, and hair in a cascading wave", disables: ["fit"] },
   { category: "Bold and sultry", name: "Bodysuit and wide trousers", description: "an ivory bodysuit with a square neckline, a slim leather harness belt worn over it, black wide-leg trousers, platform heels, a slicked high ponytail, and sculpted cheekbones", disables: ["fit"] },
-  { category: "Bold and sultry", name: "Sheer organza overlay gown", description: "a blush organza gown layered over a fitted satin slip lining with a corseted waist, a full draped skirt, scattered floral appliqué across the bodice, delicate hair vines, and a soft romantic wave", disables: ["fit"] },
+  { category: "Bold and sultry", name: "Sheer organza overlay gown", description: "a blush organza gown layered over a fitted satin slip lining with a corseted waist, a full draped skirt, scattered floral appliquÃ© across the bodice, delicate hair vines, and a soft romantic wave", disables: ["fit"] },
   { category: "Bold and sultry", name: "Crop-top saree", description: "a pre-draped burnt-orange georgette saree with a sleeveless fitted blouse and a jewelled statement belt at the waist, bare midriff, a kundan choker, jhumka earrings, and a sleek low bun", disables: ["fit"] },
   { category: "Bold and sultry", name: "Lehenga and sleeveless blouse", description: "an ivory and gold lehenga with a sleeveless sweetheart blouse, a heavily embroidered flared skirt, a sheer dupatta pinned at the elbows, kundara earrings, and a loose side braid", disables: ["fit"] },
 
@@ -394,8 +394,8 @@ window.STUDIO_COSTUMES = [
 
   // ---- Opera and stage ----
   { category: "Opera and stage", name: "Opera diva", description: "a strapless burgundy velvet gown with a boned bodice and a vast skirt, long opera gloves, a crystal tiara, chandelier earrings, and hair in a towering updo", disables: ["fit"] },
-  { category: "Opera and stage", name: "Swan princess ballerina", description: "a white pancake tutu with a bodice of layered feather appliqué and a feathered headpiece, satin pointe shoes with ribbon ties, and hair in a low bun" },
-  { category: "Opera and stage", name: "Black swan", description: "a black pancake tutu with sharp feather appliqué at the bodice and shoulder, a spiked black crystal crown, satin pointe shoes, and dramatic winged liner", disables: ["fit"] },
+  { category: "Opera and stage", name: "Swan princess ballerina", description: "a white pancake tutu with a bodice of layered feather appliquÃ© and a feathered headpiece, satin pointe shoes with ribbon ties, and hair in a low bun" },
+  { category: "Opera and stage", name: "Black swan", description: "a black pancake tutu with sharp feather appliquÃ© at the bodice and shoulder, a spiked black crystal crown, satin pointe shoes, and dramatic winged liner", disables: ["fit"] },
   { category: "Opera and stage", name: "Carmen", description: "a crimson ruffled flamenco gown with a fitted bodice, a black lace mantilla and high peineta comb, a folding fan, hoop earrings, and hair in a slicked bun with a rose", disables: ["fit"] },
   { category: "Opera and stage", name: "Madame Butterfly", description: "a pale pink kimono in silk with a wide floral obi, a fan, ornamental kanzashi pins in a lacquered updo, and white tabi socks with geta sandals", disables: ["fit"] },
   { category: "Opera and stage", name: "Turandot", description: "a gold imperial robe with dense dragon embroidery, a wide jade-studded belt, a phoenix crown with hanging beads, and heavy embroidered sleeves", disables: ["fit"] },
@@ -421,7 +421,7 @@ window.STUDIO_COSTUMES = [
   { category: "Futuristic couture", name: "LED couture", description: "a matte black gown with thin embedded LED strips tracing the bodice and skirt, a fibre-optic fringe cape, and a sleek bob" },
   { category: "Futuristic couture", name: "Zero-gravity gown", description: "layers of white organza suspended in weightless floating tiers with a fitted inner bodice, a soft halo collar, and a pale slicked-back knot" },
   { category: "Futuristic couture", name: "Nano-fabric bodysuit", description: "an oil-slick iridescent bodysuit with shifting colour across the surface, seamless moulded shoulders, a high neck, and mirrored platform boots" },
-  { category: "Futuristic couture", name: "Solarpunk", description: "a cream linen suit with living-plant appliqué and gold solar-panel panelling at the shoulders, woven sandals, and a sun-flower crown" },
+  { category: "Futuristic couture", name: "Solarpunk", description: "a cream linen suit with living-plant appliquÃ© and gold solar-panel panelling at the shoulders, woven sandals, and a sun-flower crown" },
   { category: "Futuristic couture", name: "Holographic mini", description: "a silver holographic mini dress with faceted prismatic panels, a clear acrylic clutch, clear platform heels, and a mirrored choker" },
   { category: "Futuristic couture", name: "Recycled-tech couture", description: "a structured dress built from upcycled circuit boards and cable lacing over a grey underlayer, wire arm cuffs, and a motherboard hair comb" },
   { category: "Futuristic couture", name: "Mag-lev pilot", description: "a sleek charcoal catsuit with a glowing waist ring, a cropped utility vest, magnetic hover boots with a lit sole, and a headset" },
@@ -430,7 +430,7 @@ window.STUDIO_COSTUMES = [
   // ---- Mythic creatures ----
   { category: "Mythic creatures", name: "Naga", description: "a fitted scaled bodice in emerald and gold that flows into a coiled serpent-tail skirt, a cobra-hood headdress, armlets, and kohl-rimmed eyes", disables: ["fit"] },
   { category: "Mythic creatures", name: "Harpy", description: "a fitted feathered bodice in slate and bronze with wide wing-sleeves, a talon necklace, feathered headband, and strapped bare feet", disables: ["fit"] },
-  { category: "Mythic creatures", name: "Siren", description: "a wet-look seafoam bodysuit with shell appliqué and a trailing pearl-fringed train, a shell crown, and long dripping waves", disables: ["fit"] },
+  { category: "Mythic creatures", name: "Siren", description: "a wet-look seafoam bodysuit with shell appliquÃ© and a trailing pearl-fringed train, a shell crown, and long dripping waves", disables: ["fit"] },
   { category: "Mythic creatures", name: "Dryad", description: "a bark-textured bodice with moss-green draped layers, a twig circlet, leafy arm vines, and bark sandals", disables: ["fit"] },
   { category: "Mythic creatures", name: "Faun", description: "a fitted linen tunic with a vine belt, furry goat legs, small curved horns, a pan flute, and cloven-hoof boots" },
   { category: "Mythic creatures", name: "Kitsune", description: "a white and crimson kimono with a fox-tail obi sash and nine trailing fabric tails, a fox-ear headpiece, a painted red brow, and a folding fan" },
