@@ -1,0 +1,14 @@
+{
+  "name": "BLEACHING STUDIO",
+  "short_name": "BLEACHING",
+  "description": "Bleach the ordinary. Create the extraordinary.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f5fa",
+  "theme_color": "#2b1640",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
