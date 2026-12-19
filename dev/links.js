@@ -5,7 +5,7 @@
 window.STUDIO_LINKS = {
   // Address of your guide page once it is hosted, e.g. "https://yoursite.com/guide.html".
   // It opens in a new tab. Leave empty ("") to hide the Guide button.
-  guideUrl: "",
+  guideUrl: "https://bleaching.skdutta.in/dev/",
 
   // category: groups links under a heading. note: a short line under the title.
   links: [
