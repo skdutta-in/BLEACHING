@@ -13,9 +13,8 @@ window.STUDIO_TERMS = {
     "BLEACHING STUDIO only builds text prompts. It does not create, host or store images.",
     "For adult, fictional characters and users aged 18 or older. No minors, no real people without their consent, and nothing explicit, hateful or illegal.",
     "You are responsible for what you create, and for following the rules of any AI tool you paste a prompt into.",
-    "Your saved items stay in this browser only. Export a backup to keep them safe.",
-    "Costume names are inspired by well-known characters. They belong to their owners, and this site is not affiliated with them.",
-    "The studio is provided as it is, without guarantees."
+    "The studio is provided as it is, without any guarantees.",
+    "The complete Terms & Conditions are in the More tab, under 📜 Terms & Conditions."
   ],
   checkboxLabel: "I am 18 or older, and I understand and agree. Don't show this again.",
   buttonLabel: "Continue",
@@ -41,8 +40,6 @@ window.STUDIO_TERMS = {
     { title: "9. Ownership of the site",
       body: "The design, code and text of this site are © skdutta. All rights reserved. You may not copy, resell or republish the site without permission." },
     { title: "10. Changes",
-      body: "These terms may change. When they change in a way that matters, the summary will appear again. Continuing to use the studio means you accept the current terms." },
-    { title: "11. Governing law",
-      body: "These terms are governed by the laws of India." }
+      body: "These terms may change. When they change in a way that matters, the summary will appear again. Continuing to use the studio means you accept the current terms." }
   ]
 };
