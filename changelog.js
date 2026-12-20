@@ -3,7 +3,7 @@
 // If this file is missing or has a typo, the Version history card hides and the default number stays.
 
 window.STUDIO_CHANGELOG = [
-  { version: "v2701",
+  { version: "v2701 Beta",
     date: "",
     title: "Current release",
     notes: [
